@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveEasy - Car Rental Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Main Content */
+        .page {
+            display: none;
+            min-height: calc(100vh - 80px);
+            padding: 2rem 0;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Home Page */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .search-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin: 2rem auto;
+            max-width: 800px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.8rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Car Grid */
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .car-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .car-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .car-image {
+            height: 200px;
+            background: linear-gradient(45deg, #f0f2f5, #e1e5e9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .car-info {
+            padding: 1.5rem;
+        }
+
+        .car-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .car-details {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .car-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        /* Login Page */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 80px);
+        }
+
+        .auth-form {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 1rem;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+
+        .auth-switch a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        /* Profile Page */
+        .profile-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-content {
+            padding: 2rem;
+        }
+
+        .profile-section {
+            margin-bottom: 2rem;
+        }
+
+        .profile-section h3 {
+            margin-bottom: 1rem;
+            color: #333;
+            border-bottom: 2px solid #e1e5e9;
+            padding-bottom: 0.5rem;
+        }
+
+        .booking-history {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .booking-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .booking-status {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-active {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-form {
+                margin: 1rem;
+                padding: 2rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .user-info {
+            display: none;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">🚗 DriveEasy</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('home')">Home</a></li>
+                <li><a href="#" onclick="showPage('cars')">Cars</a></li>
+                <li><a href="#" onclick="showPage('about')">About</a></li>
+                <li><a href="#" onclick="showPage('contact')">Contact</a></li>
+            </ul>
+            <div class="auth-buttons" id="authButtons">
+                <a href="#" class="btn btn-secondary" onclick="showPage('login')">Login</a>
+                <a href="#" class="btn btn-primary" onclick="showPage('register')">Sign Up</a>
+            </div>
+            <div class="user-info" id="userInfo">
+                <span id="userName">Welcome, John!</span>
+                <a href="#" class="btn btn-secondary" onclick="showPage('profile')">Profile</a>
+                <a href="#" class="btn btn-primary" onclick="logout()">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <div class="container">
+            <div class="hero">
+                <h1>Find Your Perfect Ride</h1>
+                <p>Rent premium cars at unbeatable prices. Your journey starts here.</p>
+            </div>
+            
+            <div class="search-form">
+                <h3 style="margin-bottom: 1.5rem; text-align: center; color: #333;">Book Your Car</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pickup-location">Pickup Location</label>
+                        <select id="pickup-location">
+                            <option>New York, NY</option>
+                            <option>Los Angeles, CA</option>
+                            <option>Chicago, IL</option>
+                            <option>Miami, FL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pickup-date">Pickup Date</label>
+                        <input type="date" id="pickup-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="return-date">Return Date</label>
+                        <input type="date" id="return-date">
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem;" onclick="searchCars()">
+                    Search Available Cars
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cars Page -->
+    <div id="cars" class="page">
+        <div class="container">
+            <h2 style="text-align: center; color: white; margin-bottom: 2rem; font-size: 2.5rem;">Available Cars</h2>
+            <div class="cars-grid">
+                <div class="car-card">
+                    <div class="car-image">🚗</div>
+                    <div class="car-info">
+                        <div class="car-name">Toyota Camry</div>
+                        <div class="car-details">Sedan • Automatic • 5 Seats • AC</div>
+                        <div class="car-price">$45/day</div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="bookCar('Toyota Camry', 45)">Book Now</button>
+                    </div>
+                </div>
+                <div class="car-card">
+                    <div class="car-image">🚙</div>
+                    <div class="car-info">
+                        <div class="car-name">Honda CR-V</div>
+                        <div class="car-details">SUV • Automatic • 7 Seats • AC</div>
+                        <div class="car-price">$65/day</div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="bookCar('Honda CR-V', 65)">Book Now</button>
+                    </div>
+                </div>
+                <div class="car-card">
+                    <div class="car-image">🏎️</div>
+                    <div class="car-info">
+                        <div class="car-name">BMW 3 Series</div>
+                        <div class="car-details">Luxury • Automatic • 5 Seats • Premium</div>
+                        <div class="car-price">$95/day</div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="bookCar('BMW 3 Series', 95)">Book Now</button>
+                    </div>
+                </div>
+                <div class="car-card">
+                    <div class="car-image">🚐</div>
+                    <div class="car-info">
+                        <div class="car-name">Ford Transit</div>
+                        <div class="car-details">Van • Manual • 12 Seats • Cargo Space</div>
+                        <div class="car-price">$75/day</div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="bookCar('Ford Transit', 75)">Book Now</button>
+                    </div>
+                </div>
+                <div class="car-card">
+                    <div class="car-image">⚡</div>
+                    <div class="car-info">
+                        <div class="car-name">Tesla Model 3</div>
+                        <div class="car-details">Electric • Automatic • 5 Seats • Eco-Friendly</div>
+                        <div class="car-price">$85/day</div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="bookCar('Tesla Model 3', 85)">Book Now</button>
+                    </div>
+                </div>
+                <div class="car-card">
+                    <div class="car-image">🚗</div>
+                    <div class="car-info">
+                        <div class="car-name">Nissan Altima</div>
+                        <div class="car-details">Sedan • Automatic • 5 Seats • Fuel Efficient</div>
+                        <div class="car-price">$40/day</div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="bookCar('Nissan Altima', 40)">Book Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login" class="page">
+        <div class="auth-container">
+            <form class="auth-form" onsubmit="handleLogin(event)">
+                <h2>Welcome Back</h2>
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                <div class="forgot-password">
+                    <a href="#">Forgot Password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                <div class="auth-switch">
+                    Don't have an account? <a href="#" onclick="showPage('register')">Sign up here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register" class="page">
+        <div class="auth-container">
+            <form class="auth-form" onsubmit="handleRegister(event)">
+                <h2>Create Account</h2>
+                <div class="form-group">
+                    <label for="register-name">Full Name</label>
+                    <input type="text" id="register-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email Address</label>
+                    <input type="email" id="register-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-phone">Phone Number</label>
+                    <input type="tel" id="register-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+                <div class="auth-switch">
+                    Already have an account? <a href="#" onclick="showPage('login')">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page">
+        <div class="container">
+            <div style="background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; margin-top: 2rem;">
+                <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 3rem; text-align: center;">
+                    <h1 style="font-size: 3rem; margin-bottom: 1rem;">About DriveEasy</h1>
+                    <p style="font-size: 1.2rem; opacity: 0.9;">Your trusted partner for premium car rentals</p>
+                </div>
+                
+                <div style="padding: 3rem;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; margin-bottom: 3rem;">
+                        <div>
+                            <h2 style="color: #333; margin-bottom: 1rem;">Our Story</h2>
+                            <p style="color: #666; line-height: 1.8;">Founded in 2020, DriveEasy has been revolutionizing the car rental industry with our commitment to quality, convenience, and customer satisfaction. We believe that everyone deserves access to reliable, affordable transportation.</p>
+                        </div>
+                        <div>
+                            <h2 style="color: #333; margin-bottom: 1rem;">Our Mission</h2>
+                            <p style="color: #666; line-height: 1.8;">To provide seamless, hassle-free car rental experiences that empower our customers to explore, commute, and travel with confidence. We're dedicated to making mobility accessible to everyone.</p>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+                        <div style="text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 10px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🚗</div>
+                            <h3 style="color: #333; margin-bottom: 0.5rem;">500+ Cars</h3>
+                            <p style="color: #666;">Premium fleet across multiple categories</p>
+                        </div>
+                        <div style="text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 10px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">🌟</div>
+                            <h3 style="color: #333; margin-bottom: 0.5rem;">50,000+ Customers</h3>
+                            <p style="color: #666;">Happy customers served nationwide</p>
+                        </div>
+                        <div style="text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 10px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📍</div>
+                            <h3 style="color: #333; margin-bottom: 0.5rem;">25+ Cities</h3>
+                            <p style="color: #666;">Locations across the United States</p>
+                        </div>
+                        <div style="text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 10px;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">⭐</div>
+                            <h3 style="color: #333; margin-bottom: 0.5rem;">4.9/5 Rating</h3>
+                            <p style="color: #666;">Excellent customer satisfaction</p>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 10px; text-align: center;">
+                        <h2 style="margin-bottom: 1rem;">Why Choose DriveEasy?</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 2rem;">
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem;">✅ No Hidden Fees</h4>
+                                <p style="opacity: 0.9; font-size: 0.9rem;">Transparent pricing with no surprises</p>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem;">🔧 24/7 Support</h4>
+                                <p style="opacity: 0.9; font-size: 0.9rem;">Round-the-clock customer assistance</p>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem;">🛡️ Full Insurance</h4>
+                                <p style="opacity: 0.9; font-size: 0.9rem;">Comprehensive coverage included</p>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 0.5rem;">⚡ Instant Booking</h4>
+                                <p style="opacity: 0.9; font-size: 0.9rem;">Book and drive in minutes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Page -->
+    <div id="contact" class="page">
+        <div class="container">
+            <div style="background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; margin-top: 2rem;">
+                <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 3rem; text-align: center;">
+                    <h1 style="font-size: 3rem; margin-bottom: 1rem;">Contact Us</h1>
+                    <p style="font-size: 1.2rem; opacity: 0.9;">We're here to help you 24/7</p>
+                </div>
+                
+                <div style="padding: 3rem;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem;">
+                        <!-- Contact Form -->
+                        <div>
+                            <h2 style="color: #333; margin-bottom: 2rem;">Send us a Message</h2>
+                            <form onsubmit="handleContactForm(event)">
+                                <div class="form-group">
+                                    <label>Full Name</label>
+                                    <input type="text" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Address</label>
+                                    <input type="email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number</label>
+                                    <input type="tel">
+                                </div>
+                                <div class="form-group">
+                                    <label>Subject</label>
+                                    <select required>
+                                        <option value="">Select a topic</option>
+                                        <option>General Inquiry</option>
+                                        <option>Booking Support</option>
+                                        <option>Technical Issue</option>
+                                        <option>Billing Question</option>
+                                        <option>Feedback</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Message</label>
+                                    <textarea style="padding: 0.8rem; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 1rem; width: 100%; min-height: 120px; resize: vertical;" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                            </form>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div>
+                            <h2 style="color: #333; margin-bottom: 2rem;">Get in Touch</h2>
+                            
+                            <div style="margin-bottom: 2rem;">
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                                    <div style="font-size: 1.5rem;">📞</div>
+                                    <div>
+                                        <h4 style="color: #333; margin-bottom: 0.3rem;">Phone</h4>
+                                        <p style="color: #666; margin: 0;">+1 (800) 123-DRIVE</p>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                                    <div style="font-size: 1.5rem;">✉️</div>
+                                    <div>
+                                        <h4 style="color: #333; margin-bottom: 0.3rem;">Email</h4>
+                                        <p style="color: #666; margin: 0;">support@driveeasy.com</p>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                                    <div style="font-size: 1.5rem;">📍</div>
+                                    <div>
+                                        <h4 style="color: #333; margin-bottom: 0.3rem;">Address</h4>
+                                        <p style="color: #666; margin: 0;">123 Main Street<br>New York, NY 10001</p>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                                    <div style="font-size: 1.5rem;">🕒</div>
+                                    <div>
+                                        <h4 style="color: #333; margin-bottom: 0.3rem;">Hours</h4>
+                                        <p style="color: #666; margin: 0;">24/7 Customer Support<br>Office: Mon-Fri 9AM-6PM</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 10px;">
+                                <h3 style="margin-bottom: 1rem;">Emergency Assistance</h3>
+                                <p style="opacity: 0.9; margin-bottom: 1rem;">Need immediate help with your rental?</p>
+                                <button class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 2px solid rgba(255,255,255,0.3);" onclick="alert('Emergency line: +1 (800) 911-HELP')">Call Emergency Line</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ Section -->
+                    <div style="margin-top: 3rem; padding-top: 3rem; border-top: 2px solid #e1e5e9;">
+                        <h2 style="color: #333; margin-bottom: 2rem; text-align: center;">Frequently Asked Questions</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                            <div style="padding: 1.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <h4 style="color: #333; margin-bottom: 0.5rem;">What do I need to rent a car?</h4>
+                                <p style="color: #666; font-size: 0.9rem;">Valid driver's license, credit card, and minimum age of 21. International customers need a valid passport.</p>
+                            </div>
+                            <div style="padding: 1.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <h4 style="color: #333; margin-bottom: 0.5rem;">Can I cancel my reservation?</h4>
+                                <p style="color: #666; font-size: 0.9rem;">Yes! Free cancellation up to 24 hours before pickup. Some restrictions may apply for special rates.</p>
+                            </div>
+                            <div style="padding: 1.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <h4 style="color: #333; margin-bottom: 0.5rem;">Is insurance included?</h4>
+                                <p style="color: #666; font-size: 0.9rem;">Basic coverage is included. Additional protection plans are available for extra peace of mind.</p>
+                            </div>
+                            <div style="padding: 1.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <h4 style="color: #333; margin-bottom: 0.5rem;">What if I return the car late?</h4>
+                                <p style="color: #666; font-size: 0.9rem;">Late returns incur additional charges. Contact us if you need to extend your rental period.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div id="profile" class="page">
+        <div class="container">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <div class="profile-avatar">👤</div>
+                    <h2 id="profileName">John Doe</h2>
+                    <p id="profileEmail">john.doe@email.com</p>
+                </div>
+                <div class="profile-content">
+                    <div class="profile-section">
+                        <h3>Personal Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="profile-name-input" value="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="profile-email-input" value="john.doe@email.com">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" id="profile-phone-input" value="+1 (555) 123-4567">
+                            </div>
+                            <div class="form-group">
+                                <label>License Number</label>
+                                <input type="text" id="profile-license-input" value="DL123456789">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="updateProfile()">Update Information</button>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3>Booking History</h3>
+                        <div class="booking-history">
+                            <div class="booking-item">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <strong>Toyota Camry</strong>
+                                    <span class="booking-status status-completed">Completed</span>
+                                </div>
+                                <div style="color: #666; font-size: 0.9rem;">
+                                    March 15-18, 2024 • $135 total
+                                </div>
+                            </div>
+                            <div class="booking-item">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <strong>BMW 3 Series</strong>
+                                    <span class="booking-status status-active">Active</span>
+                                </div>
+                                <div style="color: #666; font-size: 0.9rem;">
+                                    March 25-30, 2024 • $475 total
+                                </div>
+                            </div>
+                            <div class="booking-item">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <strong>Honda CR-V</strong>
+                                    <span class="booking-status status-completed">Completed</span>
+                                </div>
+                                <div style="color: #666; font-size: 0.9rem;">
+                                    February 10-14, 2024 • $260 total
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let currentUser = null;
+
+        // Set default dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('pickup-date').value = today.toISOString().split('T')[0];
+            document.getElementById('return-date').value = tomorrow.toISOString().split('T')[0];
+        });
+
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function searchCars() {
+            const pickup = document.getElementById('pickup-location').value;
+            const pickupDate = document.getElementById('pickup-date').value;
+            const returnDate = document.getElementById('return-date').value;
+            
+            if (!pickupDate || !returnDate) {
+                alert('Please select both pickup and return dates.');
+                return;
+            }
+            
+            alert(`Searching for cars in ${pickup} from ${pickupDate} to ${returnDate}`);
+            showPage('cars');
+        }
+
+        function bookCar(carName, price) {
+            if (!isLoggedIn) {
+                alert('Please login to book a car.');
+                showPage('login');
+                return;
+            }
+            
+            const pickupDate = document.getElementById('pickup-date').value;
+            const returnDate = document.getElementById('return-date').value;
+            
+            if (!pickupDate || !returnDate) {
+                alert('Please select pickup and return dates first.');
+                showPage('home');
+                return;
+            }
+            
+            const days = Math.ceil((new Date(returnDate) - new Date(pickupDate)) / (1000 * 60 * 60 * 24));
+            const total = days * price;
+            
+            const confirmed = confirm(`Book ${carName} for ${days} days?\nTotal: $${total}`);
+            if (confirmed) {
+                alert(`Booking confirmed! ${carName} reserved for ${days} days. Total: $${total}`);
+                // Add booking to user's history (in a real app, this would be saved to a database)
+                addBookingToHistory(carName, pickupDate, returnDate, total);
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Demo login - in real app, this would validate against a server
+            if (email && password) {
+                isLoggedIn = true;
+                currentUser = {
+                    name: 'John Doe',
+                    email: email,
+                    phone: '+1 (555) 123-4567'
+                };
+                
+                updateUIForLoggedInUser();
+                alert('Login successful!');
+                showPage('home');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+            
+            // Demo registration - in real app, this would save to a server
+            if (name && email && phone && password) {
+                isLoggedIn = true;
+                currentUser = {
+                    name: name,
+                    email: email,
+                    phone: phone
+                };
+                
+                updateUIForLoggedInUser();
+                alert('Account created successfully!');
+                showPage('home');
+            }
+        }
+
+        function updateUIForLoggedInUser() {
+            document.getElementById('authButtons').style.display = 'none';
+            document.getElementById('userInfo').classList.add('active');
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.name.split(' ')[0]}!`;
+            
+            // Update profile page
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profile-name-input').value = currentUser.name;
+            document.getElementById('profile-email-input').value = currentUser.email;
+            document.getElementById('profile-phone-input').value = currentUser.phone;
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            currentUser = null;
+            
+            document.getElementById('authButtons').style.display = 'flex';
+            document.getElementById('userInfo').classList.remove('active');
+            
+            alert('Logged out successfully!');
+            showPage('home');
+        }
+
+        function updateProfile() {
+            const name = document.getElementById('profile-name-input').value;
+            const email = document.getElementById('profile-email-input').value;
+            const phone = document.getElementById('profile-phone-input').value;
+            
+            if (currentUser) {
+                currentUser.name = name;
+                currentUser.email = email;
+                currentUser.phone = phone;
+                
+                document.getElementById('profileName').textContent = name;
+                document.getElementById('profileEmail').textContent = email;
+                document.getElementById('userName').textContent = `Welcome, ${name.split(' ')[0]}!`;
+                
+                alert('Profile updated successfully!');
+            }
+        }
+
+        function addBookingToHistory(carName, pickupDate, returnDate, total) {
+            // In a real app, this would save to a database
+            // For demo purposes, we'll just show an alert
+            console.log(`New booking: ${carName}, ${pickupDate} to ${returnDate}, $${total}`);
+        }
+
+        function handleContactForm(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            alert('Thank you for your message! We\'ll get back to you within 24 hours.');
+            event.target.reset();
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'974c2623050b7f4a',t:'MTc1NjEzNjAxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
